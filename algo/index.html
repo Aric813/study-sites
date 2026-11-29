@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法分析与设计 · 期末冲刺</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <h1>算法分析与设计</h1>
+        <p>广东财经大学 · 期末闭卷冲刺</p>
+      </div>
+    </div>
+    <div class="topstats">
+      <div class="topstat"><span id="stat-mastered">0</span><small>伪代码已掌握</small></div>
+      <div class="topstat"><span id="stat-reviewed">0</span><small>知识点已复习</small></div>
+      <div class="topstat"><span id="stat-attempts">0</span><small>默写次数</small></div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="overview">总览</button>
+    <button class="tab" data-view="mock">模拟卷</button>
+    <button class="tab" data-view="knowledge">知识点复习</button>
+    <button class="tab" data-view="pseudo">伪代码默写</button>
+    <button class="tab" data-view="quiz">其他题型</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= 总览 ================= -->
+  <section class="view active" id="view-overview">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-kicker">闭卷 · 90 分钟 · 老师题型已公布 · 3 套模拟卷</div>
+        <h2>按题型练，练到能上考场。</h2>
+        <p class="hero-desc">按老师公布的题型配了 3 套 100 分模拟卷：单选 10×2、判断 10×2、简述 10、证明 15、程序 20、算法分析 15。每题都有参考答案和知识点分析，答案默认展开；也可以一键隐藏，当正式卷子做。</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-goto="mock">开始模拟卷</button>
+          <button class="btn" data-goto="pseudo">默写伪代码</button>
+          <button class="btn ghost" data-goto="knowledge">看知识点</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-label"><strong id="ring-pct">0%</strong><span>伪代码掌握度</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="ov-chapters">0</div><div class="stat-name">知识章节</div><p>含 2 个补充模块</p></div>
+      <div class="stat-card"><div class="stat-num" id="ov-pseudo">0</div><div class="stat-name">伪代码默写题</div><p id="ov-pseudo-sub">覆盖 8 个章节</p></div>
+      <div class="stat-card"><div class="stat-num" id="ov-quiz">0</div><div class="stat-name">其他题型</div><p>选择 / 判断 / 填空 / 计算 / 简答</p></div>
+      <div class="stat-card"><div class="stat-num" id="ov-reviewed">0</div><div class="stat-name">已复习小节</div><p id="ov-reviewed-sub">共 0 节</p></div>
+      <div class="stat-card"><div class="stat-num" id="ov-mock">0</div><div class="stat-name">模拟卷</div><p>按老师题型 · 100 分/套</p></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <h3>建议的使用顺序</h3>
+        <ol class="steps">
+          <li><b>先过一遍知识点</b><br>重点看标了 ★★★ 的小节，尤其第 2、3、6、7 章。</li>
+          <li><b>逐题默写伪代码</b><br>先看答案理解结构，再点「开始默写」默写，提交后按红黄标记订正，清空重来，直到 100%。</li>
+          <li><b>刷其他题型</b><br>答案和解析直接显示，重点看解析里的“为什么”和易错点。</li>
+          <li><b>考前只看两样</b><br>附录的「PPT 笔误纠错表」+ 每章的高频考点。</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>高频考点（按出题概率）</h3>
+        <div class="rank-list">
+          <div class="rank"><span class="rank-badge hot">必考</span><p>归并 / 快排 / 二分、LCS 与 0-1 背包、Dijkstra 与 Bellman-Ford、BFS/DFS、建堆与堆排序、主定理</p></div>
+          <div class="rank"><span class="rank-badge warm">常考</span><p>活动选择、单机调度、Hanoi、矩阵连乘、拓扑排序、Floyd、计数排序、比较排序下界</p></div>
+          <div class="rank"><span class="rank-badge cool">概念</span><p>NP 完全性、P/NP、SCC、最近点对、Karatsuba/Strassen、装箱近似比、回溯与分支限界</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel exam-format">
+      <div class="exam-format-head">
+        <div>
+          <h3>老师公布的题型 · 3 套模拟卷</h3>
+          <p class="muted">总分 100 分，建议限时 90 分钟。答案与知识点分析默认展开。</p>
+        </div>
+        <button class="btn primary" data-goto="mock">进入模拟卷</button>
+      </div>
+      <div class="format-grid">
+        <div class="fmt-item"><b>10 × 2</b><span>单项选择题</span></div>
+        <div class="fmt-item"><b>10 × 2</b><span>判断题</span></div>
+        <div class="fmt-item"><b>1 × 10</b><span>简述题</span></div>
+        <div class="fmt-item"><b>1 × 15</b><span>证明题</span></div>
+        <div class="fmt-item"><b>1 × 20</b><span>程序题</span></div>
+        <div class="fmt-item"><b>1 × 15</b><span>算法分析题</span></div>
+      </div>
+      <div class="fmt-papers" id="fmt-papers"></div>
+    </div>
+
+    <div class="panel tip-panel">
+      <h3>关于伪代码比对</h3>
+      <p>提交后会逐词比对，<b>红色</b> = 写错或多写，<b>黄色</b> = 漏写。默认「宽松模式」会忽略：空行、注释、大小写、全半角、「then/do/begin/end」、分号、乘号、取整括号，并把 <code>←</code> 与 <code>=</code> 视为相同。这样你专注记逻辑，不用纠结排版。</p>
+      <p class="muted">进度保存在本机浏览器（localStorage），换浏览器或清缓存会丢。可以重复练习，记录会保留最好成绩。</p>
+      <button class="btn danger-ghost" id="reset-progress">重置全部学习进度</button>
+    </div>
+  </section>
+
+  <!-- ================= 知识点 ================= -->
+  <section class="view" id="view-knowledge">
+    <div class="know-layout">
+      <aside class="know-side">
+        <div class="side-title">章节 <span id="know-total"></span></div>
+        <input type="search" id="know-search" class="search" placeholder="搜索知识点，如：主定理">
+        <div id="know-chapters" class="chapter-list"></div>
+      </aside>
+      <div class="know-main" id="know-content"></div>
+    </div>
+  </section>
+
+  <!-- ================= 伪代码 ================= -->
+  <section class="view" id="view-pseudo">
+    <div class="pseudo-layout">
+      <aside class="pseudo-side">
+        <div class="side-title">默写题目 <span id="pseudo-total"></span></div>
+        <div class="side-filter" id="pseudo-filter">
+          <button class="mini-pill active" data-ch="all">全部</button>
+          <button class="mini-pill" data-ch="ch2">第2章</button>
+          <button class="mini-pill" data-ch="ch3">第3章</button>
+          <button class="mini-pill" data-ch="ch4">第4章</button>
+          <button class="mini-pill" data-ch="ch5">第5章</button>
+          <button class="mini-pill" data-ch="ch6">第6章</button>
+          <button class="mini-pill" data-ch="ch7">第7章</button>
+          <button class="mini-pill" data-ch="ch8">补充</button>
+        </div>
+        <div id="pseudo-list" class="pseudo-list"></div>
+      </aside>
+      <div class="pseudo-main" id="pseudo-panel"></div>
+    </div>
+  </section>
+
+  <!-- ================= 模拟卷 ================= -->
+  <section class="view" id="view-mock">
+    <div class="mock-layout">
+      <aside class="mock-side">
+        <div class="side-title">模拟卷 <span id="mock-total"></span></div>
+        <div id="mock-list" class="mock-list"></div>
+        <div class="mock-side-note">
+          <b>使用建议</b>
+          <p>先点「隐藏答案」，限时 90 分钟闭卷做；做完再逐题展开，对照知识点分析订正。</p>
+        </div>
+      </aside>
+      <div class="mock-main" id="mock-panel"></div>
+    </div>
+  </section>
+
+  <!-- ================= 其他题型 ================= -->
+  <section class="view" id="view-quiz">
+    <div class="quiz-head">
+      <div>
+        <h2>其他题型</h2>
+        <p class="muted">答案与解析直接显示。先自己答，再对照解析。</p>
+      </div>
+      <input type="search" id="quiz-search" class="search wide" placeholder="搜索题目或关键词">
+    </div>
+    <div class="quiz-filters">
+      <div class="pill-row" id="quiz-chapters"></div>
+      <div class="pill-row" id="quiz-types"></div>
+    </div>
+    <div class="quiz-meta" id="quiz-meta"></div>
+    <div id="quiz-list" class="quiz-list"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>内容依据课件与老师公布的题型整理 · 3 套 100 分模拟卷 · 仅供复习使用</p>
+</footer>
+
+<script src="data/knowledge1.js"></script>
+<script src="data/knowledge2.js"></script>
+<script src="data/knowledge3.js"></script>
+<script src="data/knowledge4.js"></script>
+<script src="data/pseudo1.js"></script>
+<script src="data/pseudo2.js"></script>
+<script src="data/quiz1.js"></script>
+<script src="data/quiz2.js"></script>
+<script src="data/mock1.js"></script>
+<script src="data/mock2.js"></script>
+<script src="data/mock3.js"></script>
+<script src="diff.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

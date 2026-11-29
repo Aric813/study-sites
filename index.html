@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末复习站</title>
+<style>
+  :root { --bg:#0f1420; --card:#1a2233; --line:#2b3852; --fg:#e8edf7; --muted:#8b9bb4; --accent:#4f8cff; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .wrap { width:100%; max-width:760px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 28px; font-size:.95rem; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+  a.card {
+    display:block; text-decoration:none; color:inherit; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; padding:20px;
+    transition:transform .15s, border-color .15s;
+  }
+  a.card:hover { transform:translateY(-2px); border-color:var(--accent); }
+  .tag { font-size:.75rem; color:var(--accent); letter-spacing:.08em; }
+  .card h2 { margin:8px 0 8px; font-size:1.15rem; }
+  .card p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.6; }
+  footer { margin-top:28px; color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>期末复习站</h1>
+  <p class="sub">手机、电脑、队友都可以直接打开，进度分别保存在各自浏览器里。</p>
+  <div class="grid">
+    <a class="card" href="algo/">
+      <div class="tag">COMPUTER SCIENCE</div>
+      <h2>算法分析与设计</h2>
+      <p>9 大模块知识点 · 39 道伪代码默写 · 113 道其他题型 · 3 套模拟卷</p>
+    </a>
+    <a class="card" href="database/">
+      <div class="tag">DATABASE</div>
+      <h2>数据库系统概论</h2>
+      <p>11 章知识点 · 期中 17 题 · 3 套模拟卷 · 速查表</p>
+    </a>
+  </div>
+  <footer>内容如需更新，在电脑上重新推送一次即可，网址不变。</footer>
+</div>
+</body>
+</html>
