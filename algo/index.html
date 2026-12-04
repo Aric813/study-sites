@@ -26,6 +26,7 @@
   <nav class="tabs" id="tabs">
     <button class="tab active" data-view="overview">总览</button>
     <button class="tab" data-view="mock">模拟卷</button>
+    <button class="tab" data-view="practice">练习题册</button>
     <button class="tab" data-view="knowledge">知识点复习</button>
     <button class="tab" data-view="pseudo">伪代码默写</button>
     <button class="tab" data-view="quiz">其他题型</button>
@@ -37,11 +38,12 @@
   <section class="view active" id="view-overview">
     <div class="hero">
       <div class="hero-left">
-        <div class="hero-kicker">闭卷 · 90 分钟 · 老师题型已公布 · 3 套模拟卷</div>
+        <div class="hero-kicker">闭卷 · 90 分钟 · 老师题型已公布 · 28 道练习题 + 3 套模拟卷</div>
         <h2>按题型练，练到能上考场。</h2>
-        <p class="hero-desc">按老师公布的题型配了 3 套 100 分模拟卷：单选 10×2、判断 10×2、简述 10、证明 15、程序 20、算法分析 15。每题都有参考答案和知识点分析，答案默认展开；也可以一键隐藏，当正式卷子做。</p>
+        <p class="hero-desc">按老师公布的题型配了 3 套 100 分模拟卷：单选 10×2、判断 10×2、简述 10、证明 15、程序 20、算法分析 15。另按桌面练习题 PPT 整理了 28 道题，每题按 PDF 笔记的模板拆解，附逐行注释伪代码、Java 程序和样例输出。</p>
         <div class="hero-actions">
           <button class="btn primary" data-goto="mock">开始模拟卷</button>
+          <button class="btn" data-goto="practice">练习题册</button>
           <button class="btn" data-goto="pseudo">默写伪代码</button>
           <button class="btn ghost" data-goto="knowledge">看知识点</button>
         </div>
@@ -60,6 +62,7 @@
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-num" id="ov-chapters">0</div><div class="stat-name">知识章节</div><p>含 2 个补充模块</p></div>
       <div class="stat-card"><div class="stat-num" id="ov-pseudo">0</div><div class="stat-name">伪代码默写题</div><p id="ov-pseudo-sub">覆盖 8 个章节</p></div>
+      <div class="stat-card"><div class="stat-num" id="ov-practice">0</div><div class="stat-name">练习题</div><p>按 PPT 题单 · PDF 步骤分析</p></div>
       <div class="stat-card"><div class="stat-num" id="ov-quiz">0</div><div class="stat-name">其他题型</div><p>选择 / 判断 / 填空 / 计算 / 简答</p></div>
       <div class="stat-card"><div class="stat-num" id="ov-reviewed">0</div><div class="stat-name">已复习小节</div><p id="ov-reviewed-sub">共 0 节</p></div>
       <div class="stat-card"><div class="stat-num" id="ov-mock">0</div><div class="stat-name">模拟卷</div><p>按老师题型 · 100 分/套</p></div>
@@ -71,6 +74,7 @@
         <ol class="steps">
           <li><b>先过一遍知识点</b><br>重点看标了 ★★★ 的小节，尤其第 2、3、6、7 章。</li>
           <li><b>逐题默写伪代码</b><br>先看答案理解结构，再点「开始默写」默写，提交后按红黄标记订正，清空重来，直到 100%。</li>
+          <li><b>刷练习题册</b><br>28 道 PPT 题，先看「解决思路」和递推式，自己写一遍伪代码，再对照逐行注释和 Java 程序。</li>
           <li><b>刷其他题型</b><br>答案和解析直接显示，重点看解析里的“为什么”和易错点。</li>
           <li><b>考前只看两样</b><br>附录的「PPT 笔误纠错表」+ 每章的高频考点。</li>
         </ol>
@@ -160,6 +164,23 @@
     </div>
   </section>
 
+  <!-- ================= 练习题册 ================= -->
+  <section class="view" id="view-practice">
+    <div class="practice-layout">
+      <aside class="practice-side">
+        <div class="side-title">练习题 <span id="practice-total"></span></div>
+        <input type="search" id="practice-search" class="search" placeholder="搜索题目，如：背包、N皇后">
+        <div class="side-filter" id="practice-filter"></div>
+        <div id="practice-list" class="practice-list"></div>
+        <div class="mock-side-note">
+          <b>使用建议</b>
+          <p>先看「解决思路」，试着自己写递推式和伪代码，再对照 PDF 模板与逐行注释。答案默认展开。</p>
+        </div>
+      </aside>
+      <div class="practice-main" id="practice-panel"></div>
+    </div>
+  </section>
+
   <!-- ================= 其他题型 ================= -->
   <section class="view" id="view-quiz">
     <div class="quiz-head">
@@ -179,7 +200,7 @@
 </main>
 
 <footer class="foot">
-  <p>内容依据课件与老师公布的题型整理 · 3 套 100 分模拟卷 · 仅供复习使用</p>
+  <p>内容依据课件、练习题 PPT 与《算法设计与分析》PDF 笔记整理 · 3 套 100 分模拟卷 · 仅供复习使用</p>
 </footer>
 
 <script src="data/knowledge1.js"></script>
@@ -188,11 +209,13 @@
 <script src="data/knowledge4.js"></script>
 <script src="data/pseudo1.js"></script>
 <script src="data/pseudo2.js"></script>
+<script src="data/annotations.js"></script>
 <script src="data/quiz1.js"></script>
 <script src="data/quiz2.js"></script>
 <script src="data/mock1.js"></script>
 <script src="data/mock2.js"></script>
 <script src="data/mock3.js"></script>
+<script src="data/practice1.js"></script>
 <script src="diff.js"></script>
 <script src="app.js"></script>
 </body>

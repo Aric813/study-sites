@@ -81,35 +81,39 @@ for each v in V do
 t ← n
 for each v in V do
     if color[v] = WHITE then
-        DFS_Topo(v)
+        if DFS_Topo(v) = false then
+            return "cycle"
 return T
 
 DFS_Topo(v)
 color[v] ← GRAY
 for each w in Adj[v] do
     if color[w] = WHITE then
-        DFS_Topo(w)
+        if DFS_Topo(w) = false then
+            return false
     else if color[w] = GRAY then
-        return "cycle"
+        return false
 color[v] ← BLACK
 T[t] ← v
-t ← t - 1`,
+t ← t - 1
+return true`,
   explain: '为什么逆后序正确：对边 [v,w]，w 一定先于 v 变黑，所以 w 先被填、位置更靠后，v 更靠前。遇到灰色（正在递归栈中）说明有回边 ⇒ 有圈。O(n+m)。'
 },
 {
   id: 'p-scc', ch: 'ch5', level: 3, tags: ['SCC', 'Kosaraju', '挑战'],
   title: '强连通分量 SCC（Kosaraju）',
   problem: '求有向图的所有强连通分量：第一遍 DFS 记录逆后序，第二遍在反图上按逆序染色。',
-  hint: '正图跑 DFS 记 T；反图 Gr 按 T[1..n] 顺序对白点 DFS，每棵树一个 SCC。',
-  keypoints: ['第一遍 DFS 填 T 和 t', 'Gr ← reverse(G)', '第二遍按 i ← 1 to n', 'color[T[i]] 为白才启动', 'DFS2 中标 SCC[v]'],
+  hint: '正图跑 DFS 记 T；反图 AdjR 按 T[1..n] 顺序对白点 DFS，每棵树一个 SCC。',
+  keypoints: ['第一遍 DFS 填 T 和 t', 'AdjR ← reverseAdj(G)', '第二遍按 i ← 1 to n', 'color[T[i]] 为白才启动', 'DFS2 中标 SCC[v]'],
   code: `SCC(G)
 for each v in V do
     color[v] ← WHITE
+T ← array[1..n]
 t ← n
 for each v in V do
     if color[v] = WHITE then
         DFS1(v)
-Gr ← reverse(G)
+AdjR ← reverseAdj(G)
 for each v in V do
     color[v] ← WHITE
 scc ← 0
@@ -148,6 +152,8 @@ color[v] ← BLACK`,
   code: `Dijkstra(G, s)
 for each v in V do
     status[v] ← UNSEEN
+    dist[v] ← ∞
+    dad[v] ← NIL
 status[s] ← IN_TREE
 dist[s] ← 0
 for each w in Adj[s] do
@@ -218,6 +224,8 @@ for each edge (u, v) in E do
     if Find(u) ≠ Find(v) then
         A ← A ∪ {(u, v)}
         Union(u, v)
+        if |A| = n - 1 then
+            break
 return A`,
   explain: '贪心 + 并查集，O(m log m)（排序主导）。判圈条件是 Find(u) ≠ Find(v)。选够 n−1 条边即可提前结束。Prim 则是每次选连接树内外的最小边，适合稠密图。'
 },

@@ -8,8 +8,10 @@
 
   const KNOWLEDGE = window.KNOWLEDGE || [];
   const PSEUDO = window.PSEUDO || [];
+  const PSEUDO_ANNOT = window.PSEUDO_ANNOT || {};
   const QUIZ = window.QUIZ || [];
   const MOCK = window.MOCK || [];
+  const PRACTICE = window.PRACTICE || [];
 
   const CH_NAME = {
     ch1: '第1章 概述', ch2: '第2章 递归与分治', ch3: '第3章 动态规划',
@@ -25,6 +27,7 @@
   try { progress = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { progress = {}; }
   progress.sections = progress.sections || {};
   progress.pseudo = progress.pseudo || {};
+  progress.practice = progress.practice || {};
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ }
@@ -46,6 +49,7 @@
     $('#ov-pseudo').textContent = PSEUDO.length;
     $('#ov-quiz').textContent = QUIZ.length;
     $('#ov-mock').textContent = MOCK.length;
+    $('#ov-practice').textContent = PRACTICE.length;
     $('#ov-reviewed').textContent = reviewedCount();
     $('#ov-reviewed-sub').textContent = '共 ' + totalSections() + ' 节';
     $('#ov-pseudo-sub').textContent = '已掌握 ' + masteredCount() + ' / ' + PSEUDO.length;
@@ -68,6 +72,7 @@
     if (v === 'knowledge') renderKnowledge();
     if (v === 'pseudo') renderPseudoList() || renderPseudoPanel();
     if (v === 'mock') renderMock();
+    if (v === 'practice') renderPractice();
     if (v === 'quiz') renderQuiz();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -211,6 +216,7 @@
   /* ================= 伪代码面板 ================= */
   let activePid = PSEUDO.length ? PSEUDO[0].id : '';
   let pMode = 'preview';
+  let pAnnot = true;
   let pChapter = 'all';
   let sortMode = 'loose';
   let drafts = {};
@@ -273,8 +279,12 @@
 
     if (pMode === 'preview') {
       h += keypointsHTML(p);
-      h += '<div style="margin-top:16px;font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:700">参考答案</div>';
-      h += '<div class="code-block"><pre>' + esc(p.code) + '</pre></div>';
+      const annot = PSEUDO_ANNOT[p.id];
+      const showAnnot = !!annot && pAnnot;
+      h += '<div class="answer-head"><span>参考答案' + (showAnnot ? ' · 逐行注释版' : ' · 纯代码') + '</span>' +
+        (annot ? '<button class="annot-toggle" id="btn-annot">' + (showAnnot ? '看纯代码' : '看逐行注释') + '</button>' : '') + '</div>';
+      h += '<div class="code-block"><pre>' + esc(showAnnot ? annot : p.code) + '</pre></div>';
+      if (showAnnot) h += '<p class="annot-note">注释只帮助理解，默写时比对的是不含注释的纯代码。</p>';
       h += '<div class="p-actions"><button class="btn primary" id="btn-start">开始默写</button>' +
         '<span class="status">先看懂结构，再遮住答案默写</span></div>';
     } else if (pMode === 'write') {
@@ -313,6 +323,9 @@
   }
 
   function bindPanelEvents(p) {
+    const annotBtn = $('#btn-annot');
+    if (annotBtn) annotBtn.addEventListener('click', () => { pAnnot = !pAnnot; renderPseudoPanel(); });
+
     const start = $('#btn-start');
     if (start) start.addEventListener('click', () => { pMode = 'write'; renderPseudoPanel(); const ta = $('#p-textarea'); if (ta) ta.focus(); });
 
@@ -476,6 +489,160 @@
 
   $('#quiz-search').addEventListener('input', e => { quizQuery = e.target.value; renderQuiz(); });
 
+  /* ================= 练习题册 ================= */
+  const PRACTICE_TYPE_ORDER = ['贪心', '动态规划', '回溯', '二分', '双指针与链表', '堆与栈', '图搜索', '字符串与模拟', '数学与证明'];
+  let practiceType = 'all';
+  let practiceQuery = '';
+  let activePractice = PRACTICE.length ? PRACTICE[0].id : '';
+
+  function currentPractice() {
+    return PRACTICE.find(p => p.id === activePractice) || PRACTICE[0];
+  }
+  function practiceDone(id) { return !!progress.practice[id]; }
+  function filteredPractice() {
+    const q = practiceQuery.trim().toLowerCase();
+    return PRACTICE.filter(p => {
+      if (practiceType !== 'all' && p.type !== practiceType) return false;
+      if (!q) return true;
+      return (p.num + ' ' + p.title + ' ' + p.type + ' ' + p.problem + ' ' + p.idea + ' ' + (p.tags || []).join(' '))
+        .toLowerCase().includes(q);
+    });
+  }
+  function practiceTypes() {
+    const set = [];
+    PRACTICE.forEach(p => { if (!set.includes(p.type)) set.push(p.type); });
+    const ordered = PRACTICE_TYPE_ORDER.filter(t => set.includes(t));
+    const rest = set.filter(t => !PRACTICE_TYPE_ORDER.includes(t));
+    return ordered.concat(rest);
+  }
+
+  function renderPracticeFilters() {
+    const box = $('#practice-filter');
+    if (!box) return;
+    box.innerHTML = '<button class="mini-pill' + (practiceType === 'all' ? ' active' : '') + '" data-ptype="all">全部</button>' +
+      practiceTypes().map(t => '<button class="mini-pill' + (practiceType === t ? ' active' : '') + '" data-ptype="' + esc(t) + '">' + esc(t) + '</button>').join('');
+    $$('.mini-pill', box).forEach(b => b.addEventListener('click', () => {
+      practiceType = b.dataset.ptype;
+      const list = filteredPractice();
+      if (list.length && !list.some(p => p.id === activePractice)) activePractice = list[0].id;
+      renderPractice();
+    }));
+  }
+
+  function renderPracticeList() {
+    const box = $('#practice-list');
+    if (!box) return;
+    const list = filteredPractice();
+    box.innerHTML = list.map(p => {
+      const done = practiceDone(p.id);
+      return '<button class="practice-item' + (p.id === activePractice ? ' active' : '') + '" data-eid="' + p.id + '">' +
+        '<span class="pi-num">' + String(p.num).padStart(2, '0') + '</span>' +
+        '<span class="pi-body"><b>' + esc(p.title) + '</b><small>' + esc(p.type) + ' · ' + esc(p.source) + '</small></span>' +
+        '<span class="dot' + (done ? ' done' : '') + '"></span></button>';
+    }).join('') || '<div class="no-result" style="padding:14px 4px">没有符合条件的题目。</div>';
+    $$('.practice-item', box).forEach(b => b.addEventListener('click', () => {
+      activePractice = b.dataset.eid;
+      renderPractice();
+      const panel = $('#practice-panel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    const total = $('#practice-total');
+    if (total) total.textContent = list.length + ' / ' + PRACTICE.length + ' 题';
+  }
+
+  function practiceSampleHTML(p) {
+    if (!p.sampleIn && !p.sampleOut) return '';
+    let h = '<div class="sample-box">';
+    if (p.sampleIn) h += '<div class="sample-col"><span class="sample-lab">样例输入</span><pre>' + esc(p.sampleIn) + '</pre></div>';
+    if (p.sampleOut) h += '<div class="sample-col"><span class="sample-lab">样例输出</span><pre>' + esc(p.sampleOut) + '</pre></div>';
+    h += '</div>';
+    if (p.sampleNote) h += '<p class="muted" style="font-size:13px">说明：' + esc(p.sampleNote) + '</p>';
+    return h;
+  }
+
+  function practicePanelHTML(p) {
+    const done = practiceDone(p.id);
+    let h = '<article class="prac-card">';
+    h += '<div class="prac-head">';
+    h += '<div class="prac-kicker">练习题 ' + p.num + ' · ' + esc(p.source) + '</div>';
+    h += '<h2>' + esc(p.title) + '</h2>';
+    h += '<div class="prac-badges"><span class="prac-type">' + esc(p.type) + '</span>' +
+      (p.tags || []).map(t => '<span class="badge">' + esc(t) + '</span>').join('') +
+      '<button class="review-btn' + (done ? ' done' : '') + '" id="practice-master">' + (done ? '✓ 已掌握' : '标记已掌握') + '</button></div>';
+    h += '</div>';
+
+    h += '<section class="prac-sec"><h3><span class="sec-no">一</span>描述问题</h3>' +
+      '<p>' + esc(p.problem) + '</p>' +
+      '<div class="io-grid"><div><b>输入</b><p>' + esc(p.input) + '</p></div><div><b>输出</b><p>' + esc(p.output) + '</p></div></div>' +
+      practiceSampleHTML(p) + '</section>';
+
+    h += '<section class="prac-sec"><h3><span class="sec-no">二</span>解决思路</h3><p>' + esc(p.idea) + '</p></section>';
+
+    h += '<section class="prac-sec"><h3><span class="sec-no">三</span>算法设计分析' +
+      (p.designKind ? '<small>按 PDF 的「' + esc(p.designKind) + '」模板拆分（省略画图）</small>' : '') + '</h3>';
+    h += '<ol class="design-steps">' + p.steps.map(s =>
+      '<li><b>' + esc(s.t) + '</b><p>' + esc(s.d) + '</p></li>').join('') + '</ol></section>';
+
+    h += '<section class="prac-sec"><h3><span class="sec-no">四</span>算法描述（伪代码 · 逐行注释）</h3>' +
+      '<div class="code-block pseudo-code"><pre>' + esc(p.pseudo) + '</pre></div>' +
+      '<div class="complexity-box"><b>复杂度</b><span>' + esc(p.complexity) + '</span></div></section>';
+
+    h += '<section class="prac-sec"><h3><span class="sec-no">五</span>程序编写（Java）</h3>' +
+      '<div class="code-block java-code"><pre>' + esc(p.code) + '</pre></div></section>';
+
+    h += '<section class="prac-sec"><h3><span class="sec-no">六</span>运行结果</h3>' +
+      '<div class="run-box"><pre>' + esc(p.result) + '</pre></div></section>';
+
+    if (p.pitfalls && p.pitfalls.length) {
+      h += '<div class="pitfalls"><h4>易错点</h4><ul>' + p.pitfalls.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+    }
+
+    h += '<div class="prac-nav"><button class="btn" id="prac-prev">← 上一题</button>' +
+      '<span class="muted">共 ' + PRACTICE.length + ' 题 · 按 PPT 题单顺序</span>' +
+      '<button class="btn" id="prac-next">下一题 →</button></div>';
+    return h + '</article>';
+  }
+
+  function renderPractice() {
+    renderPracticeFilters();
+    renderPracticeList();
+    const box = $('#practice-panel');
+    if (!box) return;
+    const p = currentPractice();
+    if (!p) { box.innerHTML = ''; return; }
+    box.innerHTML = practicePanelHTML(p);
+
+    const master = $('#practice-master');
+    if (master) master.addEventListener('click', () => {
+      const id = p.id;
+      progress.practice[id] = !progress.practice[id];
+      if (!progress.practice[id]) delete progress.practice[id];
+      save();
+      renderPractice();
+    });
+
+    const prev = $('#prac-prev'), next = $('#prac-next');
+    const list = filteredPractice();
+    const idx = list.findIndex(x => x.id === p.id);
+    const go = (delta) => {
+      if (!list.length) return;
+      const ni = (idx + delta + list.length) % list.length;
+      activePractice = list[ni].id;
+      renderPractice();
+      const panel = $('#practice-panel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (prev) prev.addEventListener('click', () => go(-1));
+    if (next) next.addEventListener('click', () => go(1));
+  }
+
+  $('#practice-search').addEventListener('input', e => {
+    practiceQuery = e.target.value;
+    const list = filteredPractice();
+    if (list.length && !list.some(p => p.id === activePractice)) activePractice = list[0].id;
+    renderPractice();
+  });
+
   /* ================= 模拟卷 ================= */
   let mockId = MOCK.length ? MOCK[0].id : '';
   let mockHide = false;
@@ -624,11 +791,12 @@
   /* ================= 重置 ================= */
   $('#reset-progress').addEventListener('click', () => {
     if (!confirm('确定要清空全部学习进度吗？已复习标记、默写记录都会删除，且无法恢复。')) return;
-    progress = { sections: {}, pseudo: {} };
+    progress = { sections: {}, pseudo: {}, practice: {} };
     save();
     renderKnowledge();
     renderPseudoList();
     renderPseudoPanel();
+    renderPractice();
     renderQuiz();
   });
 
@@ -639,6 +807,7 @@
   renderPseudoPanel();
   renderMockQuickLinks();
   renderMock();
+  renderPractice();
   renderQuiz();
 
 })();
