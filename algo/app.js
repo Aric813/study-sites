@@ -587,8 +587,8 @@
       '<div class="code-block pseudo-code"><pre>' + esc(p.pseudo) + '</pre></div>' +
       '<div class="complexity-box"><b>复杂度</b><span>' + esc(p.complexity) + '</span></div></section>';
 
-    h += '<section class="prac-sec"><h3><span class="sec-no">五</span>程序编写（Java）</h3>' +
-      '<div class="code-block java-code"><pre>' + esc(p.code) + '</pre></div></section>';
+    h += '<section class="prac-sec"><h3><span class="sec-no">五</span>程序编写（C++）</h3>' +
+      '<div class="code-block cpp-code"><pre>' + esc(p.code) + '</pre></div></section>';
 
     h += '<section class="prac-sec"><h3><span class="sec-no">六</span>运行结果</h3>' +
       '<div class="run-box"><pre>' + esc(p.result) + '</pre></div></section>';
